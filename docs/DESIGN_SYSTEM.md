@@ -1,6 +1,6 @@
 # CarePill — Design System Specification
 
-**Version:** 2026-11-25, rev. 3. Rebuilt from the app in this repository (`index.html` at commit `55aede1`), then updated for the UI fixes in §10a (typography, Medication Details buttons, interaction states) and the accessibility fixes for users aged 60+ in §10b (text size, contrast, touch targets, closing motion, reduced motion). This replaces the earlier handoff spec.
+**Version:** 2026-11-30, rev. 4. Rebuilt from the app in this repository (`index.html` at commit `55aede1`), then updated for the UI fixes in §10a (typography, Medication Details buttons, interaction states), the accessibility fixes for users aged 60+ in §10b (text size, contrast, touch targets, closing motion, reduced motion), the phone-fit fix (2026-11-26) and the 4px spacing scale in §10c (2026-11-30, re-measured on `main` at commit `a41a529`). This replaces the earlier handoff spec.
 
 **Single source of truth:** where this document and `index.html` disagree, `index.html` wins.
 
@@ -33,10 +33,10 @@ Known inconsistencies in the app itself are listed in [§10](#10-known-inconsist
 |---|---|---|
 | Artboard | 428 × 926 px phone frame, radius 46px, `overflow:hidden` | R |
 | Page around the frame | Frame centred; page height 1034px (54px above and below) | R |
-| Responsive behaviour | **None.** The frame is always 428px wide. Below ~442px viewport width it is clipped left and right: at 390px, 19px per side; at 375px, 26px; at 320px, 54px. No scaling, no breakpoints, no `@media` width queries. | R |
+| Responsive behaviour | No breakpoints. On viewports narrower than the frame, the whole 428×926 frame scales down to fit, without clipping: 344×743 at 390×844, 288×624 at 375×667, 244×528 at 320×568. At 1280px wide it stays 428×926. | R |
 | Status bar | Static "9:41", notch 122×32 radius 18 | R |
 | Screen side padding | 28px (onboarding screens, Pillbox, Profile, overlays) | R/S |
-| Top padding (screens with back button) | 62px; detail screens 70px | S |
+| Top padding (screens with back button) | 72px (header padding `72px 28px 6px`); detail screens 72px | R |
 | Onboarding track | Horizontal flex row. `translateX(-obStep × 428px)`, `transition: transform .42s cubic-bezier(.4,0,.2,1)`. 16 screens; the container is declared 6420px wide (15 × 428). | R/S |
 | Scroll areas | `.cp-scroll` hides scrollbars | S |
 
@@ -173,14 +173,15 @@ All text renders in Inter. 42 buttons set no `font-family` inline; they now inhe
 | Screen horizontal padding | 28px | R/S |
 | Content width at 428px | 372px (428 − 2×28) for full-width buttons, inputs, cards | R |
 | Footer CTA area | Primary button 372×90 at the bottom; stacked secondary actions below or above | R |
+| Spacing scale | 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32px; larger values in steps of 4 (36, 40, 56, 72, 80, 96 …). Only deliberate 1–2px optical nudges are off the scale. Every rendered padding, margin and gap in 39 states follows it (2026-11-30). | R |
 | Full-screen modal padding | `124px 28px 32px` (reminder), `88px 28px 32px` (snooze), `96px 28px 32px` (taken) | S |
-| Bottom-sheet padding | `30px 28px 36px` (call confirm, action complete); `26px 28px 32px` (time picker); `26px 28px 34px` (Anna) | R/S |
-| Dialog padding | `30px 26px 24px`, max-width 360px, outer padding 28px | R/S |
-| Card padding | `18px 20px` (detail rows, med-added, schedule), `18px` (contact card), `24px 26px 20px` (time card), `26px` (next-dose card) | R |
+| Bottom-sheet padding | `28px 28px 36px` (call confirm, action complete); `24px 28px 32px` (time picker, Anna) | R |
+| Dialog padding | `28px 24px 24px`, max-width 360px, outer padding 28px | R |
+| Card padding | `18px 20px` (detail rows, med-added, schedule), `18px` (contact card), `24px 24px 20px` (time card), `24px` (next-dose card) | R |
 | Input padding | `0 22px` (forms), `0 20px` (profile) | R |
-| Option tile padding | `20px` (language, frequency), `18px` (intake), `16px 18px` (relationship rows) | S |
-| Bottom nav | Wrapper `10px 24px 24px`; bar padding `10px 8px`; tab padding `9px 0`, gap 5px | S |
-| Gaps | 5, 6, 8, 10, 12, 14, 16, 18, 22px (flex `gap`) | S |
+| Option tile padding | `20px` (language, frequency, intake), `0 22px` (relationship rows, 60px tall) | R |
+| Bottom nav | Wrapper `10px 24px 24px`; bar padding `10px 8px`; tab padding `8px 0`, gap 4px | R |
+| Gaps | 2 (optical), 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24px (flex `gap`) | R |
 
 ---
 
@@ -268,7 +269,7 @@ All sizes are at 428px, text scale 1×. "Seen on" names the screen where the com
 | Destructive, dialog | 308×78 | bg `#BA1A1A`, r18, destructive shadow | 20/700 white | Delete | R |
 | Outline, large | 364×84 / 372×80 / 372×76 | white, 2px navy, r18 | 20–21/700 navy | Log In (364×84), Edit Contact (80), Add Another Contact (76) | R |
 | Outline | 372×76 / 72 / 70 / 66 / 64 | white, 2px navy, r16 | 18–21/700 navy | Go Back (76), Snooze / No (72), Cancel (70), Add New Contact (66), Add New Medication (64) | R |
-| On-navy button | 320×74 | white, no border, r16 | 21/700 navy | Take Now (hero card) | R |
+| On-navy button | 324×74 | white, no border, r16 | 21/700 navy | Take Now (hero card) | R |
 | Emergency outline | 330×56 | white, 2px `#9C5537`, r14 | 17/700 `#9C5537` | Resolve with Anna | R |
 | Ghost | 372×60 | transparent, r14 | 19/700 `#5C6BB0` | Skip for now | R |
 | Ghost destructive | 372×66 | transparent, r16 | 18/700 `#BA1A1A` | Delete Contact | R |
@@ -278,7 +279,7 @@ All sizes are at 428px, text scale 1×. "Seen on" names the screen where the com
 | Call (round) | 46×46 | bg emergency, 50% | — | Contact cards | R |
 | End call | 84×84 | `#E5453A`, 50% | — | Calling screen | R |
 | Anna button | 56×56 at top 65 / right 28 | navy mic disc + `cpPulse` halo (opacity .24) | `aria-label` localized | See §8.5 | R |
-| Day pill | 178×47 | white, 1.5px `#E2E7E5`, r999 | 15/700 navy | Previous / Next day | R |
+| Day pill | 178×45 | white, 1.5px `#E2E7E5`, r999 | 15/700 navy | Previous / Next day | R |
 | Stepper | 88×64 | `#FAF9F7`, 1.5px `#DCE4E2`, r18 | chevron | Time picker | R |
 
 **States.** **S**
@@ -325,11 +326,11 @@ Keyboard support added with the focus states:
 
 | Card | Size | Style | Src |
 |---|---|---|---|
-| Next-dose hero | 372×245 | navy, r26, padding 26, shadow `0 18px 38px rgba(4,39,125,.26)`. Icon tile 66×66 `rgba(255,255,255,.14)` r20. Name 26/700 white; detail 18/500 `#A9D7CC`; time 30/800 white. | R |
+| Next-dose hero | 372×242 | navy, r26, padding 24, shadow `0 18px 38px rgba(4,39,125,.26)`. Icon tile 66×66 `rgba(255,255,255,.14)` r20. Name 26/700 white; detail 18/500 `#A9D7CC`; time 30/800 white. | R |
 | Schedule item | 372 wide | white, 1.5px `#E8ECEA`, r20, padding `18px 20px`, shadow `0 4px 14px rgba(13,92,77,.05)`. Time tile 54×54 `#F1F5F3` r15 (18/800 + 14/700). Missed chip 14/700 `#9C5537`. | R |
-| Reminder time card | 372×156 | white, 1.5px `#DCE4E2`, r22, padding `24px 26px 20px`. Overline 15/700 navy; time 60/700. | R |
-| Detail row card | 372×86 | white, 1.5px `#E8ECEA`, r18, padding `18px 20px`. Overline 14/700; value 20/600. | R |
-| Contact card | 372×102 (saved) / 140 (manage) | white, 1.5px `#E8ECEA`, r20, padding 18, shadow `0 6px 18px rgba(13,92,77,.06)`. Avatar 56 `#E0E8FF`; name 20–21/700; call button 46. | R |
+| Reminder time card | 372×156 | white, 1.5px `#DCE4E2`, r22, padding `24px 24px 20px`. Overline 15/700 navy; time 60/700. | R |
+| Detail row card | 372×87 | white, 1.5px `#E8ECEA`, r18, padding `18px 20px`. Overline 14/700; value 20/600. | R |
+| Contact card | 372×103 (saved) / 140 (manage) | white, 1.5px `#E8ECEA`, r20, padding 18, shadow `0 6px 18px rgba(13,92,77,.06)`. Avatar 56 `#E0E8FF`; name 20–21/700; call button 46. | R |
 | Medication-added card | 372×106 | as contact card, padding `18px 20px`; icon chip 52 `#E6F0EC` r14 | R |
 | Profile row | 372×74 | white, 1.5px `#E2E7E5`, r16, padding `0 18px`, 19/700 navy | R |
 
@@ -337,8 +338,8 @@ Keyboard support added with the focus states:
 
 | Item | Spec | Src |
 |---|---|---|
-| Bottom nav | Bar 380×86, white, 1.5px `#EAEEEC`, r24, padding `10px 8px`, shadow `0 12px 30px rgba(13,92,77,.1)`. Wrapper gradient `#FAF9F7` 82% → transparent. | R/S |
-| Nav tab | 121×64, r16, padding `9px 0`, gap 5. Active bg `rgba(4,39,125,.10)`, label navy; inactive transparent, `#677872`. Labels 14/700. | R |
+| Bottom nav | Bar 380×84, white, 1.5px `#EAEEEC`, r24, padding `10px 8px`, shadow `0 12px 30px rgba(13,92,77,.1)`. Wrapper gradient `#FAF9F7` 82% → transparent. | R/S |
+| Nav tab | 121×62, r16, padding `8px 0`, gap 4. Active bg `rgba(4,39,125,.10)`, label navy; inactive transparent, `#677872`. Labels 14/700. | R |
 | Anna button | See §8.1. Shown when `showAnna` is true on: onboarding step 7 onwards (Emergency Contact and later), the Log In flow, and all app tabs except Call. Meet Anna (step 6) uses its own centred 132px mic button instead. | S (rule `annaBtnVisible`), R |
 | Back button | See §8.1 | R |
 
@@ -348,14 +349,14 @@ Keyboard support added with the focus states:
 |---|---|---|---|
 | Reminder, Missed | Full screen | `#E3F2EE` + `cpGlow`. Close 44×44 at top 70 / right 28. 140px halo circle. Title 34/800. "How to take it" panel. Voice replay button. Primary 88 + outline 72. | R/S |
 | Taken, Snooze confirm, Snoozed | Full screen | `#E3F2EE`. 200px halo circle. Title 32–34. Body 20–22. Primary 90 (+ outline 76 on snooze confirm). | R |
-| Call confirm | Bottom sheet | `#E3F2EE`, r34 top, padding `30px 28px 36px`, gap 10. 84px icon circle `rgba(4,39,125,.10)`. Title 25/700. Primary 80 + outline 72. | R |
+| Call confirm | Bottom sheet | `#E3F2EE`, r34 top, padding `28px 28px 36px`, gap 10. 84px icon circle `rgba(4,39,125,.10)`. Title 25/700. Primary 80 + outline 72. | R |
 | Action complete | Bottom sheet | `#E3F2EE`, same padding, gap 12. Shared by "Medication Saved", "Contact Saved" and similar. | S |
-| Anna | Bottom sheet | `#E0E7FF`, r34 top, padding `26px 28px 34px`, gap 16, max-height 86%, blur scrim. Answer-by-voice 68px; action buttons 64px outline. | R |
-| Time picker | Bottom sheet (12/24-hour toggle min-height 48px) | White, r34 top, padding `26px 28px 32px`. Grab handle 44×5 `#DCE4E2` r3. Stepper 88×64. Digits 64/800. Save 86 + Cancel 64. | R |
+| Anna | Bottom sheet | `#E0E7FF`, r34 top, padding `24px 28px 32px`, gap 16, max-height 86%, blur scrim. Answer-by-voice 68px; action buttons 64px outline. | R |
+| Time picker | Bottom sheet (12/24-hour toggle min-height 48px) | White, r34 top, padding `24px 28px 32px`. Grab handle 44×5 `#DCE4E2` r3. Stepper 88×64. Digits 64/800. Save 86 + Cancel 64. | R |
 | Medication history | Bottom sheet | White, r34 top, max-height 780px | S |
 | Contact picker | Bottom sheet | `#FAF9F7`, r34 top, max-height 560px | S |
-| Delete / Log out | Centered dialog | White, r26, max-width 360, padding `30px 26px 24px`. Icon circle 72 (`#FBE9E9` delete, `rgba(4,39,125,.10)` logout). Title 25/800. Primary or destructive 78 + outline 70. | R |
-| Medication / contact details | Full screen | `#FAF9F7`, header padding `70px 28px 6px` | S |
+| Delete / Log out | Centered dialog | White, r26, max-width 360, padding `28px 24px 24px`. Icon circle 72 (`#FBE9E9` delete, `rgba(4,39,125,.10)` logout). Title 25/800. Primary or destructive 78 + outline 70. | R |
+| Medication / contact details | Full screen | `#FAF9F7`, header padding `72px 28px 6px` | R |
 | Toasts / banners | Floating | Mint or lavender, 1.5px border, r18, padding `16px 18px`, `cpToast` | S |
 
 ---
@@ -384,9 +385,9 @@ These are present in `index.html` today. They need your decision before anything
 3. ~~Text below 14px~~ — fixed, see §10b.
 4. ~~No focus or pressed states~~ — fixed, see §10a. Hover and disabled styles still do not exist (none are used).
 5. ~~Reduced motion covers only the Welcome illustration~~ — fixed, see §10b.
-6. **Not responsive.** A fixed 428px frame is clipped on phones narrower than about 442px.
+6. ~~Not responsive~~ — fixed on 2026-11-26: the frame scales down to fit narrow screens (see §1).
 7. **Props vs fallbacks.** `emergencyColor` and `highContrast` defaults (`#AF5F3E`, true) differ from the code fallbacks (`#E07B4F`, false).
-8. **Language after reload.** The app always starts in English, although the chosen language is saved to `localStorage`.
+8. **Language after reload.** The chosen language is not saved: the app always starts in English, and an older saved value is cleared on start.
 9. **Onboarding track width.** It is declared 6420px wide for 16 screens of 428px (6848px). The last screen overflows the container, but still renders.
 
 ## 10a. UI fixes applied (2026-11-18)
@@ -409,6 +410,12 @@ Audit: WCAG 2.1 AA checks on 41 app states (onboarding, Pillbox, reminders, miss
 | 4 | Windows closed instantly | Exit animations (§7, Closing) | Sheets slide down in .3s, screens fade in .25s; no taps blocked |
 | 5 | Reduced motion covered 2 of 14 animations | Full reduced-motion support (§7) | Checked with the setting on and off |
 | 6 | Anna kept talking after some taps: "Back to Pillbox" on the "Taken" screen, and Anna's quick-action buttons | Any tap on an action stops Anna first; speech queued before the tap is dropped | Voice test in EN / DE / RU: 0 cases where Anna keeps talking |
+
+## 10c. Spacing on a 4px scale (2026-11-30)
+
+94 padding, margin and gap values in `index.html` were moved onto the spacing scale in §4 (for example 30→28, 70→72, 26→24, 3→4, 5→4, 13→12). Deliberate 1–2px optical nudges were kept. Sizes change by at most a few pixels (for example the next-dose hero 245→242px, bottom nav 86→84px). Merged in PR #4.
+
+**Keyboard note (measured, unchanged since 2026-11-25).** Inside an open overlay, Tab reaches only the overlay; content underneath is inert. There is no focus loop: after the last control, focus leaves the page instead of returning to the first control.
 
 ## 11. Changes from the previous spec (handoff)
 

@@ -20,7 +20,6 @@ Fixed (see `DESIGN_SYSTEM.md` §10a and §10b): buttons rendering in Arial, comp
 
 Still open (`DESIGN_SYSTEM.md` §10), waiting for a decision:
 
-- no responsive layout below 442px
 
 ## Visual component library
 
