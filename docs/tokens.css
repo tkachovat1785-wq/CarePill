@@ -71,6 +71,21 @@
   --cp-artboard-h: 926px;
   --cp-gutter: 28px;
 
+  /* ---- Spacing scale (R, 2026-11-30) — larger values in steps of 4 ---- */
+  --cp-space-4: 4px;
+  --cp-space-6: 6px;
+  --cp-space-8: 8px;
+  --cp-space-10: 10px;
+  --cp-space-12: 12px;
+  --cp-space-14: 14px;
+  --cp-space-16: 16px;
+  --cp-space-18: 18px;
+  --cp-space-20: 20px;
+  --cp-space-22: 22px;
+  --cp-space-24: 24px;
+  --cp-space-28: 28px;
+  --cp-space-32: 32px;
+
   /* ---- Radius (R) ---- */
   --cp-r-frame: 46px;
   --cp-r-btn: 18px;                /* primary buttons, large outline (>=76px) */
@@ -168,17 +183,17 @@ button:not(:disabled):active, [role="button"]:active { filter: var(--cp-pressed-
 
 .cp-card { background: #fff; border: 1.5px solid var(--cp-border-card); border-radius: var(--cp-r-card); padding: 18px 20px; box-shadow: var(--cp-sh-card); }
 .cp-card--raised { box-shadow: var(--cp-sh-card-raised); }
-.cp-hero { background: var(--cp-navy); border-radius: var(--cp-r-hero); padding: 26px; box-shadow: var(--cp-sh-hero); color: #fff; }
+.cp-hero { background: var(--cp-navy); border-radius: var(--cp-r-hero); padding: 24px; box-shadow: var(--cp-sh-hero); color: #fff; }
 
 .cp-nav { display: flex; justify-content: space-around; background: #fff; border: 1.5px solid var(--cp-border-nav); border-radius: var(--cp-r-nav); padding: 10px 8px; box-shadow: var(--cp-sh-nav); }
-.cp-nav__tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 0; border: none; border-radius: 16px; background: transparent; color: var(--cp-nav-inactive); font: 700 14px var(--cp-font); }
+.cp-nav__tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border: none; border-radius: 16px; background: transparent; color: var(--cp-nav-inactive); font: 700 14px var(--cp-font); }
 .cp-nav__tab[aria-current="page"] { background: var(--cp-nav-active); color: var(--cp-navy); }
 
 .cp-sheet-scrim  { position: absolute; inset: 0; background: var(--cp-scrim-sheet); display: flex; flex-direction: column; justify-content: flex-end; animation: cpFade .25s ease; }
-.cp-sheet        { background: var(--cp-mint); border-radius: var(--cp-r-sheet) var(--cp-r-sheet) 0 0; padding: 30px 28px 36px; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: cpUp var(--cp-dur-sheet) var(--cp-ease-sheet); }
-.cp-sheet--anna  { background: var(--cp-lavender); padding: 26px 28px 34px; gap: 16px; box-shadow: var(--cp-sh-anna-sheet); }
+.cp-sheet        { background: var(--cp-mint); border-radius: var(--cp-r-sheet) var(--cp-r-sheet) 0 0; padding: 28px 28px 36px; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: cpUp var(--cp-dur-sheet) var(--cp-ease-sheet); }
+.cp-sheet--anna  { background: var(--cp-lavender); padding: 24px 28px 32px; gap: 16px; box-shadow: var(--cp-sh-anna-sheet); }
 .cp-dialog-scrim { position: absolute; inset: 0; background: var(--cp-scrim-dialog); display: flex; align-items: center; justify-content: center; padding: 28px; animation: cpFade .2s ease; }
-.cp-dialog       { width: 100%; max-width: 360px; background: #fff; border-radius: var(--cp-r-dialog); padding: 30px 26px 24px; box-shadow: var(--cp-sh-dialog); animation: cpPop .3s ease; }
+.cp-dialog       { width: 100%; max-width: 360px; background: #fff; border-radius: var(--cp-r-dialog); padding: 28px 24px 24px; box-shadow: var(--cp-sh-dialog); animation: cpPop .3s ease; }
 
 /* Medication capsule icon: rotate about the viewBox centre.
    <svg viewBox="0 0 24 24"><rect x="5.5" y="9" width="13" height="6" rx="3" transform="rotate(-45 12 12)" fill="#04277D"/></svg> */

@@ -16,11 +16,12 @@ Version 2026-11-25, rev. 3. These documents were rebuilt from the app in this re
 
 ## Open issues in the app
 
-Fixed (see `DESIGN_SYSTEM.md` §10a and §10b): buttons rendering in Arial, compressed buttons on Medication Details, missing focus and pressed states, text below 14px, low-contrast text, small touch targets, windows closing without animation, partial reduced-motion support.
+Fixed (see `DESIGN_SYSTEM.md` §10a and §10b): buttons rendering in Arial, compressed buttons on Medication Details, missing focus and pressed states, text below 14px, low-contrast text, small touch targets, windows closing without animation, partial reduced-motion support, keyboard focus leaving open windows and the language not being saved (§10d).
 
 Still open (`DESIGN_SYSTEM.md` §10), waiting for a decision:
 
-- no responsive layout below 442px
+- Props vs code fallbacks for `emergencyColor` and `highContrast` (item 7).
+- Onboarding track declared 6420px wide for 6848px of screens (item 9).
 
 ## Visual component library
 
