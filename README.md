@@ -23,7 +23,7 @@ An internet connection is required. At start-up the app loads:
 
 ## Languages
 
-English, German and Russian.
+English, German and Russian. The chosen language is saved on the device and used on the next start; Log Out clears it.
 
 ## Voice features (Anna)
 

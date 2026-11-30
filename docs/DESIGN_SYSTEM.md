@@ -294,6 +294,7 @@ All sizes are at 428px, text scale 1×. "Seen on" names the screen where the com
 Keyboard support added with the focus states:
 - Tappable cards (medication cards, hero card, schedule items, contact cards) have `role="button"` and `tabindex="0"`, and Enter or Space activates them, like the existing tappable time cards.
 - Screens that are not visible (other onboarding steps, layers under an open overlay) are made `inert`, so Tab stays on what is on screen. Before this, Tab moved focus into hidden onboarding screens and scrolled the track.
+- Focus inside windows (2026-11-30): when a window or sheet opens, focus moves into it. Tab after the last control goes to the first control of the same window, and Shift+Tab on the first goes to the last. When the window closes, focus returns to the button that opened it. Nothing changes visually.
 
 ### 8.2 Inputs
 
@@ -368,11 +369,11 @@ Keyboard support added with the focus states:
 | Touch targets | Every interactive element is at least 44×44 (checked on 41 screens). Smallest: modal close 44×44, back and call 46×46. The 12/24-hour toggle is 48px tall. Volume sliders have a 44px tall touch area with the same 8px track. Medication Details' Edit and Delete render at 80px and 66px and grow with the text size (up to 112px and 92px). | R |
 | Contrast | All text meets WCAG AA (4.5:1, large text 3:1) on 41 screens. High-contrast secondary text `#2C3531` is the default. | R |
 | Selection | Option tiles combine colour, 2px border and a check icon. Chips combine fill and colour. AM/PM uses `aria-pressed`. | R/S |
-| Focus | 3px navy ring (white on navy) on `:focus-visible`; hidden screens are `inert`; Enter / Space activate `role="button"` cards | R/S |
+| Focus | 3px navy ring (white on navy) on `:focus-visible`; hidden screens are `inert`; Enter / Space activate `role="button"` cards; focus stays inside an open window (Tab and Shift+Tab loop) and returns to the opening button on close | R/S |
 | Screen-reader labels | 31 static `aria-label`s are English only. Anna button and some others are localized. | S |
 | Reduced motion | Supported (see §7) | R |
 | Anna's voice | Stops the moment the user taps any action (button, tappable card, link, or the dark area around a window). The tapped action may then speak on its own (praise after "Take", Anna's guide, "Hear again"). Speech queued before the tap is dropped. Checked in EN / DE / RU. | R |
-| Languages | English, German, Russian (395 strings each) | R/S |
+| Languages | English, German, Russian (395 strings each). The chosen language is saved on the device (`localStorage` key `carepill_lang`, values `en` / `de` / `ru`) and used on the next start. Log Out clears it. | R/S |
 
 ---
 
@@ -387,7 +388,7 @@ These are present in `index.html` today. They need your decision before anything
 5. ~~Reduced motion covers only the Welcome illustration~~ — fixed, see §10b.
 6. ~~Not responsive~~ — fixed on 2026-11-26: the frame scales down to fit narrow screens (see §1).
 7. **Props vs fallbacks.** `emergencyColor` and `highContrast` defaults (`#AF5F3E`, true) differ from the code fallbacks (`#E07B4F`, false).
-8. **Language after reload.** The chosen language is not saved: the app always starts in English, and an older saved value is cleared on start.
+8. ~~Language after reload~~ — fixed on 2026-11-30, see §10d.
 9. **Onboarding track width.** It is declared 6420px wide for 16 screens of 428px (6848px). The last screen overflows the container, but still renders.
 
 ## 10a. UI fixes applied (2026-11-18)
@@ -415,7 +416,14 @@ Audit: WCAG 2.1 AA checks on 41 app states (onboarding, Pillbox, reminders, miss
 
 94 padding, margin and gap values in `index.html` were moved onto the spacing scale in §4 (for example 30→28, 70→72, 26→24, 3→4, 5→4, 13→12). Deliberate 1–2px optical nudges were kept. Sizes change by at most a few pixels (for example the next-dose hero 245→242px, bottom nav 86→84px). Merged in PR #4.
 
-**Keyboard note (measured, unchanged since 2026-11-25).** Inside an open overlay, Tab reaches only the overlay; content underneath is inert. There is no focus loop: after the last control, focus leaves the page instead of returning to the first control.
+## 10d. Keyboard focus in windows and saved language (2026-11-30)
+
+| # | Issue | Fix in `index.html` | Verified |
+|---|---|---|---|
+| 1 | After the last control in an open window, Tab took focus out of the app (nothing highlighted), then back to the first control | When a window opens, focus moves into it. Tab and Shift+Tab loop inside the top window. On close, focus returns to the opening button (also when a dialog replaces the window it came from, for example Delete → Medication details). | Keyboard test, 9 windows: Medication details, Delete medication, time picker, missed dose, automatic reminder, Anna, call confirmation, Log out, Delete contact. Other windows (Take Med result, snooze, history, edit screens) use the same code but were not tested one by one. Focus never leaves the window. "Yes, call" is never pressed in tests. |
+| 2 | Chosen language was not saved; the app always started in English | Language is saved on the device when chosen and used on the next start. Only `en`, `de`, `ru` are accepted; anything else starts in English. Log Out clears it. | Restart test: DE and RU kept; unknown value → English |
+
+No visual change: the 39 test screens are identical to main a41a529 except running animations (mic pulse, reminder glow), which also differ between two runs of the same build. Test suite 45/45; a11y 60+ on 41 states unchanged (text ≥14px, AA contrast, targets ≥44px).
 
 ## 11. Changes from the previous spec (handoff)
 

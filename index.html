@@ -1341,7 +1341,8 @@ class Component extends DCLogic {
     introOpen:false, introSpeaking:false, introDone:false, introAudioErr:false, annaIntroSeen:false,
     srListening:false, srHeard:'', srResult:'', srErr:''
   }; }
-  state = this.freshState();
+  savedLang(){ try{ const v=localStorage.getItem('carepill_lang'); return ['en','de','ru'].includes(v)?v:null; }catch(e){ return null; } }
+  state = {...this.freshState(), language:this.savedLang()||'en'};
 
   medBase(){ const _del=(this.state&&this.state.deletedMeds)||[]; return [
     {id:'met',name:'Metformin',dose:'500 mg',time:'7:00',period:'AM',h:7,pillBox:'Morning',note:'Take with food.',instr:'After food',intake:['withMeals'],water:'',manualInstr:'',freq:'Once a day',sched:'7:00 AM',info:'Helps control blood sugar. Take with a meal and do not skip doses.'},
@@ -1410,9 +1411,8 @@ class Component extends DCLogic {
     if(now-this._idleSince<3000) return; this._idleSince=0;
     const d=this.nextReminderDose(); if(!d) return; const NOW=9+41/60; this.setState({overlay:d.h<NOW?'missed':'reminder', reminderMed:d}); }
   componentDidMount(){ try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} this._ovSeen=this.state.overlay; clearInterval(this._remPoll); this._remPoll=setInterval(()=>this.reminderTick(),250); this._lastLoc={phase:this.state.phase, obStep:this.state.obStep, tab:this.state.tab}; this._introTok=0;
-    try{ localStorage.removeItem('carepill_lang'); }catch(e){}
     try{ const sy=window.speechSynthesis; if(sy){ sy.getVoices(); sy.onvoiceschanged=()=>{ sy.getVoices(); }; } }catch(e){}
-    this._cpKey=(e)=>this.onCpKey(e); document.addEventListener('keydown', this._cpKey); this._cpTap=(e)=>this.userStopVoice(e); document.addEventListener('click', this._cpTap, true); this.syncInert(); this.setupLeave(); }
+    this._cpKey=(e)=>this.onCpKey(e); document.addEventListener('keydown', this._cpKey); this._cpTrap=(e)=>this.onTrapKey(e); document.addEventListener('keydown', this._cpTrap, true); this._cpFocusIn=(e)=>{ const t=e.target; if(t && t!==this._topEl && t.closest && t.closest('[data-cp-frame]')) this._lastFocus=t; }; document.addEventListener('focusin', this._cpFocusIn, true); this._cpTap=(e)=>this.userStopVoice(e); document.addEventListener('click', this._cpTap, true); this.syncInert(); this.setupLeave(); }
   syncInert(){ try{
     const f=document.querySelector('[data-cp-frame]'); if(!f) return; const s=this.state;
     const tr=f.querySelector('[data-cp-track]');
@@ -1421,6 +1421,28 @@ class Component extends DCLogic {
     kids.forEach(el=>{ const r=el.getBoundingClientRect(); const z=parseInt(getComputedStyle(el).zIndex)||0; if(Math.abs(r.left-fr.left)<1 && Math.abs(r.top-fr.top)<1 && Math.abs(r.width-fr.width)<1 && Math.abs(r.height-fr.height)<1 && z>top) top=z; });
     kids.forEach(el=>{ const z=parseInt(getComputedStyle(el).zIndex)||0; el.inert = top>=0 && z<top && el!==f.firstElementChild; });
   }catch(e){} }
+  topLayer(){ const f=document.querySelector('[data-cp-frame]'); if(!f) return null; let top=null, tz=79;
+    [...f.children].forEach(el=>{ if(el.classList.contains('cp-leaving')) return; const z=parseInt(getComputedStyle(el).zIndex)||0; if(z>tz){ tz=z; top=el; } }); return top; }
+  focusables(root){ return [...root.querySelectorAll('button,[role="button"],input,select,textarea,a[href],[tabindex]')].filter(el=>el.tabIndex>=0 && !el.disabled && !el.closest('[inert]') && el.getClientRects().length && getComputedStyle(el).visibility!=='hidden'); }
+  resolveIn(op, root){ if(!op || !root) return null; if(op.isConnected && root.contains(op) && !op.closest('[inert]')) return op;
+    const key=el=>((el.getAttribute && el.getAttribute('aria-label'))||el.textContent||'').replace(/\s+/g,' ').trim(); const k=key(op); if(!k) return null;
+    return this.focusables(root).find(el=>key(el)===k)||null; }
+  syncFocus(){ try{
+    const top=this.topLayer(); if(top===this._topEl) return; this._topEl=top; const st=this._fStack||(this._fStack=[]);
+    const alive=x=>x.el.isConnected && !x.el.classList.contains('cp-leaving'); const go=el=>{ if(el) el.focus({preventScroll:true}); };
+    const hold=el=>{ if(!el.hasAttribute('tabindex')){ el.setAttribute('tabindex','-1'); el.style.outline='none'; } };
+    if(!top){ const f=document.querySelector('[data-cp-frame]'); let back=null; for(let j=st.length-1;j>=0 && !back;j--) back=this.resolveIn(st[j].opener, f); st.length=0; go(back); return; }
+    hold(top);
+    const idx=st.findIndex(x=>x.el===top);
+    if(idx>=0){ let back=null; while(st.length-1>idx){ back=st.pop().opener; } go(this.resolveIn(back, top)||top); return; }
+    for(let k=st.length-1;k>=0 && !alive(st[k]);k--){ const back=this.resolveIn(st[k].opener, top);
+      if(back){ st.length=k; if(st.length && !alive(st[st.length-1])) st[st.length-1].el=top; else st.push({el:top, opener:null}); go(back); return; } }
+    st.push({el:top, opener:this._lastFocus||null}); go(top);
+  }catch(e){} }
+  onTrapKey(e){ if(e.key!=='Tab') return; const top=this._topEl; if(!top || !top.isConnected) return;
+    const fo=this.focusables(top); if(!fo.length){ e.preventDefault(); return; } const i=fo.indexOf(document.activeElement);
+    if(e.shiftKey){ if(i<=0){ e.preventDefault(); fo[fo.length-1].focus(); } }
+    else if(i<0 || i===fo.length-1){ e.preventDefault(); fo[0].focus(); } }
   setupLeave(){ try{
     const f=document.querySelector('[data-cp-frame]'); if(!f || this._cpMO) return;
     this._cpScroll=(e)=>{ const t=e.target; if(t && t.nodeType===1) t._cpST=t.scrollTop; };
@@ -1446,9 +1468,9 @@ class Component extends DCLogic {
     this.cancelIntro(); if(this.state.introSpeaking) this.setState({introSpeaking:false, introDone:true});
   }catch(err){} }
   onCpKey(e){ if(e.key!=='Enter' && e.key!==' ') return; const t=e.target; if(t && t.getAttribute && t.getAttribute('role')==='button' && t.tagName!=='BUTTON'){ e.preventDefault(); t.click(); } }
-  componentWillUnmount(){ try{ document.removeEventListener('keydown', this._cpKey); document.removeEventListener('click', this._cpTap, true); if(this._cpMO) this._cpMO.disconnect(); }catch(e){} clearTimeout(this._t); clearTimeout(this._succ); clearTimeout(this._b); clearTimeout(this._st); clearTimeout(this._volPrev); clearTimeout(this._snz); clearTimeout(this._sysPrev); clearTimeout(this._chimePrev); clearTimeout(this._chimeVoice); clearInterval(this._remPoll); this.cancelIntro(); this.abortListen(); this.stopSpeak(); }
+  componentWillUnmount(){ try{ document.removeEventListener('keydown', this._cpKey); document.removeEventListener('keydown', this._cpTrap, true); document.removeEventListener('focusin', this._cpFocusIn, true); document.removeEventListener('click', this._cpTap, true); if(this._cpMO) this._cpMO.disconnect(); }catch(e){} clearTimeout(this._t); clearTimeout(this._succ); clearTimeout(this._b); clearTimeout(this._st); clearTimeout(this._volPrev); clearTimeout(this._snz); clearTimeout(this._sysPrev); clearTimeout(this._chimePrev); clearTimeout(this._chimeVoice); clearInterval(this._remPoll); this.cancelIntro(); this.abortListen(); this.stopSpeak(); }
   componentDidUpdate(prevProps, prevState){
-    this.syncInert();
+    this.syncInert(); this.syncFocus();
     if(prevState && prevState.overlay==='anna' && this.state.overlay!=='anna'){ this.abortListen(); if(this.state.srHeard||this.state.srResult||this.state.srErr) this.setState({srHeard:'', srResult:'', srErr:''}); }
     const cur={phase:this.state.phase, obStep:this.state.obStep, tab:this.state.tab};
     const last=this._lastLoc;
@@ -1827,7 +1849,7 @@ class Component extends DCLogic {
   endCall(){ const o=this._callOrigin; this._callOrigin=null; if(o){ this._restoring=true; this.setState({phase:o.phase, obStep:o.obStep, tab:o.tab||'pillbox', overlay:null}); } else { this.setTab('pillbox'); } }
 
   toggleLang(){ this.setState(s=>({langOpen:!s.langOpen})); }
-  pickLang(v){ this.cancelIntro(); this.setState({language:v, langOpen:false, introSpeaking:false, introAudioErr:false}, ()=>{ this.stopSpeak(); if(this.state.overlay==='reminder') this.speakReminder(); }); }
+  pickLang(v){ this.cancelIntro(); try{ if(['en','de','ru'].includes(v)) localStorage.setItem('carepill_lang', v); }catch(e){} this.setState({language:v, langOpen:false, introSpeaking:false, introAudioErr:false}, ()=>{ this.stopSpeak(); if(this.state.overlay==='reminder') this.speakReminder(); }); }
 
   dict(){
     if(this._D) return this._D;
